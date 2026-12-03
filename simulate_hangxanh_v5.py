@@ -139,7 +139,7 @@ def init_live_markdown(md_path: Path, net_file: str, rou_file: str, focus_edge: 
         f"- **Mạng lưới:** `{net_file}` | **Luồng xe:** `{rou_file}`",
         f"- **Edge khảo sát trục chính:** `{focus_edge}` | **Bước tối đa:** `{max_steps}`",
         "",
-        "## 1. Kết quả khảo sát từng kịch bản (ghi trực tiếp khi hoàn tất)",
+        "## 1. Kết quả khảo sát từng kịch bản ",
         "",
     ]
     md_path.write_text("\n".join(header) + "\n", encoding="utf-8")
@@ -399,7 +399,7 @@ def simulate_case(
         if use_gui and auto_close_gui:
             if gui_close_delay_s > 0:
                 time.sleep(gui_close_delay_s)
-            print("[DEMO SUMO] Hoàn tất demo, đang tự động đóng SUMO-GUI...")
+            print("[DEMO SUMO] Hoàn tất chạy SUMO, đang xuất dữ liệu...")
     finally:
         try:
             traci.close()
