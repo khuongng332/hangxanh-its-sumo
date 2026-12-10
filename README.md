@@ -21,19 +21,7 @@ Dự án mô phỏng và đánh giá hiệu quả giải pháp phân luồng gia
 Mở PowerShell tại thư mục chứa dự án và chạy lệnh sau:
 
 ```powershell
-& "C:\Users\Admin\AppData\Local\Python\bin\python.exe" simulate_hangxanh_v5.py `
-  --cfg hangxanh.sumocfg `
-  --net hangxanh.net.xml `
-  --rou hangxanh.rou.xml `
-  --focus-edge E31 `
-  --ratios 0.3 0.5 `
-  --max-steps 300 `
-  --sample-interval 2 `
-  --gui `
-  --gui-step-delay 0 `
-  --format both `
-  --charts `
-  --out-prefix Ket_Qua_Mo_Phong_Hang_Xanh
+& "C:\Users\Admin\AppData\Local\Python\bin\python.exe" simulate_hangxanh_v5.py --cfg hangxanh.sumocfg --net hangxanh.net.xml --rou hangxanh.rou.xml --focus-edge E31 --ratios 0.3 0.5 --max-steps 300 --sample-interval 2 --gui --gui-step-delay 0 --format both --charts --out-prefix Ket_Qua_Mo_Phong_Hang_Xanh
 ```
 
 *(Có thể chạy trên một dòng duy nhất trong PowerShell nếu không dùng dấu xuống dòng `` ` ``).*
