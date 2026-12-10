@@ -1,48 +1,65 @@
-# Mô phỏng giao thông ITS và đánh giá phân luồng bản đồ số tại Ngã tư Hàng Xanh (SUMO + Python TraCI)
+# Mô phỏng Phân luồng Giao thông Ngã tư Hàng Xanh (SUMO)
 
-## 1. Giới thiệu bài toán
-Ngã tư Hàng Xanh (TP.HCM) là điểm giao cắt có mật độ phương tiện cao và dễ phát sinh ùn ứ cục bộ. Dự án xây dựng mô hình mô phỏng giao thông bằng **SUMO (Simulation of Urban MObility)** kết nối **Python TraCI** để khảo sát:
-- Hiệu quả phân luồng lộ trình theo bản đồ số ở các kịch bản `0%` (không phân luồng), `30%` và `50%`.
-- Diễn biến hàng đợi trên trục khảo sát chính (`E31`) theo thời gian mô phỏng.
-- Hành vi kiểm tra làn có xe/bị cản trở và chuyển/chen sang làn thoáng hơn (`try_lane_weave_if_blocked`).
-- Tự động tổng hợp báo cáo (`.md`, `.json`) và xuất 2 biểu đồ so sánh trực quan (`.png`).
+Dự án mô phỏng và đánh giá hiệu quả giải pháp phân luồng giao thông qua bản đồ số tại khu vực ngã tư Hàng Xanh bằng phần mềm **SUMO (Simulation of Urban MObility)** kết hợp Python (`TraCI`).
 
-## 2. Yêu cầu môi trường & cài đặt
-- **Eclipse SUMO** (đã cài đặt và cấu hình biến môi trường `SUMO_HOME` trỏ tới thư mục cài SUMO).
-- **Python 3.x** cùng các thư viện phục vụ vẽ biểu đồ:
-  ```powershell
-  pip install matplotlib numpy
-  ```
+## 1. Cấu trúc tệp dự án
 
-## 3. Hướng dẫn chạy mô phỏng (1 lệnh mở SUMO)
-Mở terminal tại thư mục dự án và chạy lệnh dưới đây để mở **SUMO-GUI** chạy demo trực tiếp trước, sau đó tự động chạy tiếp các kịch bản nền và xuất báo cáo cùng biểu đồ:
+- `simulate_hangxanh_v5.py`: Kịch bản Python điều khiển mô phỏng qua TraCI, thu thập dữ liệu theo chu kỳ và xuất báo cáo/biểu đồ.
+- `hangxanh.sumocfg`: Tệp cấu hình chính của SUMO.
+- `hangxanh.net.xml`: Mạng lưới đường bộ khu vực Hàng Xanh.
+- `hangxanh.rou.xml`: Dữ liệu luồng phương tiện và lộ trình di chuyển.
+
+## 2. Yêu cầu môi trường
+
+- **SUMO** đã được cài đặt và cấu hình biến môi trường `SUMO_HOME` (bao gồm `sumo` và `sumo-gui`).
+- **Python 3** cùng các thư viện:
+  - `traci`, `sumolib` (đi kèm SUMO hoặc cài qua `pip`)
+  - `matplotlib` (dùng để xuất biểu đồ khi bật `--charts`)
+
+## 3. Lệnh chạy mô phỏng (Phiên bản hiện tại)
+
+Mở PowerShell tại thư mục chứa dự án và chạy lệnh sau:
 
 ```powershell
-python simulate_hangxanh_v5.py --cfg hangxanh.sumocfg --net hangxanh.net.xml --rou hangxanh.rou.xml --focus-edge E31 --ratios 0.3 0.5 --max-steps 300 --sample-interval 2 --format both --charts --demo-sumo --demo-first --demo-steps 100
+& "C:\Users\Admin\AppData\Local\Python\bin\python.exe" simulate_hangxanh_v5.py `
+  --cfg hangxanh.sumocfg `
+  --net hangxanh.net.xml `
+  --rou hangxanh.rou.xml `
+  --focus-edge E31 `
+  --ratios 0.3 0.5 `
+  --max-steps 300 `
+  --sample-interval 2 `
+  --gui `
+  --gui-step-delay 0 `
+  --format both `
+  --charts `
+  --out-prefix Ket_Qua_Mo_Phong_Hang_Xanh
 ```
 
-## 4. Cơ chế mô phỏng chính
-- **Kịch bản đối chứng & phân luồng (`baseline`, `reroute_30pct`, `reroute_50pct`):** Cập nhật trọng số thời gian di chuyển theo tình trạng tốc độ/ùn tắc trên các `edge` và định tuyến lại một phần phương tiện theo tỷ lệ `reroute_ratio`.
-- **Chuyển/chen làn khi làn có xe (`try_lane_weave_if_blocked`):** Khi phương tiện gặp xe phía trước ở cự ly gần, tốc độ thấp hoặc mật độ chiếm dụng cao trên làn hiện tại, hệ thống đánh giá làn lân cận (số lượng xe, độ chiếm dụng) và thực hiện chuyển làn khi điều kiện cho phép.
-- **Đầu ra tự động:** Ghi nối tiếp kết quả từng kịch bản vào file Markdown, xuất file JSON dữ liệu chi tiết và tạo 2 sơ đồ khảo sát.
+*(Có thể chạy trên một dòng duy nhất trong PowerShell nếu không dùng dấu xuống dòng `` ` ``).*
 
-## 5. Cấu trúc thư mục và file chính
-- `simulate_hangxanh_v5.py`: Mã nguồn chính điều khiển SUMO qua TraCI, tính chỉ số giao thông, xuất báo cáo và biểu đồ.
-- `hangxanh.sumocfg`: File cấu hình tổng thể của mô phỏng SUMO.
-- `hangxanh.net.xml` & `hangxanh.netecfg`: Dữ liệu mạng lưới đường và cấu hình mạng lưới khu vực khảo sát.
-- `hangxanh.rou.xml`: Dữ liệu luồng phương tiện và lộ trình.
-- `Ket_Qua_Mo_Phong_Hang_Xanh.md`: Báo cáo tổng hợp kết quả theo từng kịch bản và bảng so sánh.
-- `Ket_Qua_Mo_Phong_Hang_Xanh.json`: Dữ liệu kết quả chi tiết phục vụ tra cứu hoặc xử lý thêm.
-- `Ket_Qua_Mo_Phong_Hang_Xanh_so_do_1_bien_thien.png`: Sơ đồ biến thiên hàng đợi theo thời gian trên trục chính (`E31`).
-- `Ket_Qua_Mo_Phong_Hang_Xanh_so_do_2_so_sanh.png`: Sơ đồ so sánh hàng đợi trung bình và vận tốc trung bình giữa các kịch bản.
+### Ý nghĩa các tham số chính
 
-## 6. Kết quả và biểu đồ khảo sát
-Chi tiết số liệu từng bước và bảng tổng hợp được lưu tại `Ket_Qua_Mo_Phong_Hang_Xanh.md` và `Ket_Qua_Mo_Phong_Hang_Xanh.json`.
+| Tham số | Giá trị sử dụng | Mô tả |
+| :--- | :--- | :--- |
+| `--cfg` | `hangxanh.sumocfg` | Đường dẫn tệp cấu hình SUMO |
+| `--net` | `hangxanh.net.xml` | Đường dẫn tệp mạng lưới giao thông |
+| `--rou` | `hangxanh.rou.xml` | Đường dẫn tệp nhu cầu/lộ trình phương tiện |
+| `--focus-edge` | `E31` | Cạnh (đoạn đường) trọng điểm cần theo dõi biến thiên hàng đợi |
+| `--ratios` | `0.3 0.5` | Các tỷ lệ phân luồng bản đồ số khảo sát (30% và 50%) so với kịch bản gốc (0%) |
+| `--max-steps` | `300` | Tổng thời gian mô phỏng mỗi kịch bản (giây) |
+| `--sample-interval` | `2` | Chu kỳ lấy mẫu dữ liệu chuỗi thời gian (mỗi 2 giây) |
+| `--gui` | *(bật)* | Chạy mô phỏng trực quan bằng giao diện `sumo-gui` (bỏ cờ này nếu muốn chạy ngầm nhanh hơn) |
+| `--gui-step-delay` | `0` | Độ trễ giữa các bước trên giao diện GUI (ms) |
+| `--format` | `both` | Định dạng xuất dữ liệu kết quả (`json` và `csv`) |
+| `--charts` | *(bật)* | Tự động vẽ và lưu các sơ đồ phân tích `.png` |
+| `--out-prefix` | `Ket_Qua_Mo_Phong_Hang_Xanh` | Tiền tố đặt tên cho toàn bộ tệp kết quả đầu ra |
 
-![Sơ đồ 1: Biến thiên hàng đợi trên trục chính](Ket_Qua_Mo_Phong_Hang_Xanh_so_do_1_bien_thien.png)
+## 4. Kết quả đầu ra sau khi chạy
 
-![Sơ đồ 2: So sánh hiệu quả giữa các kịch bản](Ket_Qua_Mo_Phong_Hang_Xanh_so_do_2_so_sanh.png)
+Sau khi hoàn tất 3 kịch bản (**0% Không phân luồng**, **30% Phân luồng**, **50% Phân luồng**), chương trình sẽ xuất ra các tệp sau:
 
-## 7. Thông tin thực hiện
-- **Nhóm thực hiện:** Nhóm Văn Khương
-- **Repository:** `https://github.com/khuongng332/hangxanh-its-sumo`
+- `Ket_Qua_Mo_Phong_Hang_Xanh.json`: Toàn bộ dữ liệu tổng hợp và chuỗi thời gian của các kịch bản.
+- `Ket_Qua_Mo_Phong_Hang_Xanh_tong_hop.csv` / `Ket_Qua_Mo_Phong_Hang_Xanh_chi_tiet.csv`: Bảng số liệu dạng CSV phục vụ thống kê.
+- `Ket_Qua_Mo_Phong_Hang_Xanh_so_do_1_bien_thien.png`: Biểu đồ biến thiên hàng đợi trên trục chính `E31` theo thời gian mô phỏng (`0–300s`).
+- `Ket_Qua_Mo_Phong_Hang_Xanh_so_do_2_so_sanh.png`: Biểu đồ cột so sánh **Hàng đợi trung bình (xe)** và **Vận tốc trung bình (km/h)** giữa 3 kịch bản (`0%`, `30%`, `50%`).
